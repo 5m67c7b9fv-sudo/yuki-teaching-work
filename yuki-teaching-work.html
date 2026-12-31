@@ -248,7 +248,7 @@ table.grid td{height:44px}
 .pill.pink{background:#FBDCE6;color:#B03A34}.pill.lav{background:#EFE9FA;color:#6B5A7A}
 .pill.peach{background:#FDE8D7;color:#C06A2A}.pill.white{background:#FFFDF6;color:#5D4030;border:1.5px solid color-mix(in srgb,var(--border) 55%,#fff)}
 .pill.blue{background:#DCE9F5;color:#2E6DA4}
-.sturow{display:flex;align-items:center;gap:9px;margin:6px 2px 2px;flex-wrap:wrap}
+.sturow{display:flex;align-items:center;gap:7px;margin:6px 2px 10px;flex-wrap:nowrap}.sturow .pill{padding:7px 13px}.sturow .pill.white{margin-left:auto}
 .infocard{background:#FFFDF6;border-radius:24px;padding:14px;margin:12px 0;border:1.5px solid color-mix(in srgb,var(--border) 45%,#fff)}
 .infogrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .infobox{background:color-mix(in srgb,var(--main) 55%,#fff);border-radius:18px;padding:12px 16px;font-size:16.5px;font-weight:700;color:#4A3A30}
@@ -301,7 +301,7 @@ table.grid td{height:44px}
 .tt .lsn.boy{background:#DCE9F5}.tt .lsn.girl{background:#FBDCE6}
 body.green .tt .lsn.boy{background:#DFE9EC}body.green .tt .lsn.girl{background:#FDF0C8}
 .tt .lsn.leave{background:#FDEEDD;border:2px solid #D88A4A}
-.tt .lsn.leave .nm{text-decoration:line-through}
+.tt .lsn.leave .nm{text-decoration:line-through;text-decoration-thickness:2px}
 .tt .lsn.leave .st{color:#C06A2A}
 .tt .lsn.move{background:#EFE9FA;border:2px solid #8B6FC7}
 .tt .lsn.move .st{color:#7B4FA6}
@@ -413,8 +413,8 @@ function lessonsOn(date){const wd=(parseD(date).getDay()+6)%7+1;
  db.attendance.filter(a=>a.date===date).forEach(a=>{const s=stu(a.studentId);if(!s)return;
   const ex=list.find(x=>x.s.id===s.id);
   if(a.status==="makeup"){
-   if(ex&&a.linkedDate===date){ex.time=a.startTime||ex.time;ex.status=a.markedStatus?STATUS[a.markedStatus]:"同天調課";ex.att=a;}
-   else if(!ex)list.push({s,time:a.startTime||s.startTime,status:a.markedStatus?STATUS[a.markedStatus]:"補課",att:a});}
+   if(ex&&a.linkedDate===date){ex.time=a.startTime||ex.time;ex.status=a.markedStatus?STATUS[a.markedStatus]:"同天調課";ex.move="同天調課";ex.att=a;}
+   else if(!ex)list.push({s,time:a.startTime||s.startTime,status:a.markedStatus?STATUS[a.markedStatus]:"補課",move:"補課",att:a});}
   else if(ex){ex.status=STATUS[a.status]||a.status;ex.att=a;}
   else if(a.status!=="rescheduled")list.push({s,time:a.startTime||s.startTime,status:STATUS[a.status]||a.status,att:a});});
  return list.sort((a,b)=>a.time.localeCompare(b.time));}
@@ -632,7 +632,7 @@ function vSchedule(){if(schedDay)return vScheduleDays();
  <b style="font-size:18px">${md(mon)}～${md(last)}・上課${total}堂</b>
  <div class="tt" style="grid-template-columns:${cols};grid-template-rows:52px repeat(${rows.length},${RH}px)">
  <div class="th" style="border-left:none"></div>
- ${days.map((d,i)=>`<div class="th ${d===today()?"today":""}" style="grid-column:${i+2}">${wdName[(parseD(d).getDay()+6)%7+1]}<span class="dt">${parseD(d).getMonth()+1}/${parseD(d).getDate()}</span></div>`).join("")}
+ ${days.map((d,i)=>`<div class="th ${d===today()?"today":""}" style="grid-row:1;grid-column:${i+2}">${wdName[(parseD(d).getDay()+6)%7+1]}<span class="dt">${parseD(d).getMonth()+1}/${parseD(d).getDate()}</span></div>`).join("")}
  ${rows.map((t,ri)=>`<div class="tl" style="grid-row:${ri+2};grid-column:1">${fmt(t)}</div>`+
    days.map((d,i)=>`<div class="bg" style="grid-row:${ri+2};grid-column:${i+2}"></div>`).join("")).join("")}
  ${perDay.map((ls,di)=>ls.map(x=>{
@@ -641,10 +641,10 @@ function vSchedule(){if(schedDay)return vScheduleDays();
    const off=((x.start-rowStart)%30)/30*RH;
    const h=x.s.lessonMinutes/30*RH-4;
    const cls=x.status==="請假"?"leave":x.status==="全天停課"?"dayoff":
-     ["同天調課","已調課","補課"].includes(x.status)?"move":genderCls(x.s);
+     (x.move||["同天調課","已調課","補課"].includes(x.status))?"move":genderCls(x.s);
    const sub=x.status==="請假"?`<span class="st">請假</span>`:
      x.status==="全天停課"?`<span class="st">全天停課</span>`:
-     ["同天調課","已調課","補課"].includes(x.status)?`<span class="st">${x.status}</span>`:
+     (x.move||["同天調課","已調課","補課"].includes(x.status))?`<span class="st">${x.move||x.status}</span>`:
      x.status==="缺席"?`<span class="st" style="color:#C0453E">缺席</span>`:
      x.s.lessonMinutes>30?`<span class="st" style="color:${x.s.gender==="male"?"#2E6DA4":"#B03A34"}">${x.s.lessonMinutes}分鐘</span>`:"";
    const w=x.lanes>1?`width:calc(${100/x.lanes}% - 4px);margin-left:calc(${x.lane*100/x.lanes}% + 2px);`:"";
