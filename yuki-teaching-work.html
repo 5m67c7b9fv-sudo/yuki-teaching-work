@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#e9dbf6" />
-    <meta name="build-version" content="v2026-12-31d" />
+    <meta name="build-version" content="v2026-12-31e" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
@@ -51,23 +51,23 @@
     <style>
       /* iPhone 桌面版：頂部主題色條跟 Muse 原空間一樣大條
          （--top-band 隨換背景自動變，紫配粉=#e9dbf6 淡紫）。
-         高度 = safe-area（狀態列）＋80px，iPhone 約 139px；
+         高度 = safe-area（狀態列）＋40px，iPhone 約 99px；
          重新整理/換背景按鈕貼在色條正下方。 */
       html::before {
         content: "";
         position: fixed;
         top: 0; left: 0; right: 0;
-        height: calc(env(safe-area-inset-top, 0px) + 80px);
+        height: calc(env(safe-area-inset-top, 0px) + 40px);
         background: var(--top-band, #e9dbf6);
         z-index: 2147483647;
         pointer-events: none;
       }
-      /* 內容往下推跟頂條一樣高（safe-area＋80px），按鈕貼在頂條正下方，
+      /* 內容往下推跟頂條一樣高（safe-area＋40px），按鈕貼在頂條正下方，
          不會躲進頂條底下、也不會空一大截。
          注意 body 直屬外層與 React 內層 root 都有 data-generated-space-root，
          只套外層，套兩層會把高度算兩次。 */
       body > [data-generated-space-root] {
-        padding-top: calc(env(safe-area-inset-top, 0px) + 80px);
+        padding-top: calc(env(safe-area-inset-top, 0px) + 40px);
         box-sizing: border-box;
       }
       /* 換背景選單：原本 absolute 沒給 top，在 align-items:center 的
@@ -77,7 +77,7 @@
       div[role="menu"][aria-label="選擇背景"] {
         top: calc(100% + 0.5rem) !important;
         margin-top: 0 !important;
-        max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 12.5rem) !important;
+        max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 10rem) !important;
         overflow-y: auto !important;
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
